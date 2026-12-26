@@ -491,6 +491,131 @@ button {
 .back-button:hover {
   background: var(--blue-light);
 }
+  /* 科目・単元の管理 */
+
+.subject-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.subject-panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 20px;
+}
+
+.subject-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.subject-panel-heading h2 {
+  font-size: 17px;
+  margin: 0;
+}
+
+.primary-button {
+  border: none;
+  background: var(--blue);
+  color: white;
+  padding: 9px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.primary-button:hover {
+  background: #194987;
+}
+
+.subject-list,
+.unit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.subject-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #52647D;
+  transition: .15s;
+}
+
+.subject-item:hover {
+  background: #F5F7FA;
+}
+
+.subject-item.active {
+  background: var(--blue-light);
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.subject-item-name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.item-actions {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.item-actions button {
+  border: none;
+  background: transparent;
+  color: #8290A3;
+  padding: 4px;
+  font-size: 12px;
+}
+
+.item-actions button:hover {
+  color: var(--blue);
+}
+
+.item-actions .delete-button:hover {
+  color: #D94B55;
+}
+
+.unit-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.unit-name {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.empty-message {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 20px 5px;
+  text-align: center;
+}
+
+@media (max-width: 750px) {
+  .subject-layout {
+    grid-template-columns: 1fr;
+  }
+}
 
 </style>
 </head>
@@ -583,9 +708,39 @@ button {
 <!-- 科目・単元の管理 -->
 <section id="subjectsPage" class="manage-subpage" style="display:none">
   <button class="back-button" onclick="showManageMenu()">← 問題管理に戻る</button>
+
   <h1 class="page-title">科目・単元の管理</h1>
-  <div class="panel">
-    <p class="placeholder">科目と単元の追加・編集・削除を行う画面。</p>
+
+  <div class="subject-layout">
+
+    <!-- 科目一覧 -->
+    <div class="subject-panel">
+      <div class="subject-panel-heading">
+        <h2>科目一覧</h2>
+        <button class="primary-button" id="addSubjectButton">
+          ＋ 追加
+        </button>
+      </div>
+
+      <div id="subjectList" class="subject-list">
+        <p class="empty-message">科目を読み込んでいます...</p>
+      </div>
+    </div>
+
+    <!-- 単元一覧 -->
+    <div class="subject-panel">
+      <div class="subject-panel-heading">
+        <h2 id="unitPanelTitle">単元一覧</h2>
+        <button class="primary-button" id="addUnitButton" disabled>
+          ＋ 追加
+        </button>
+      </div>
+
+      <div id="unitList" class="unit-list">
+        <p class="empty-message">科目を選択してください。</p>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -984,7 +1139,315 @@ document.querySelectorAll("[data-manage]").forEach(button => {
     document.getElementById(page).style.display = "block";
   });
 });
+// 科目・単元の管理
 
+let subjects = [];
+let selectedSubjectId = null;
+
+// 科目データの取得
+async function loadSubjects() {
+  if (!currentUser) return;
+
+  const subjectRef = db.collection("users")
+    .doc(currentUser.uid)
+    .collection("subjects");
+
+  try {
+    const snapshot = await subjectRef.get();
+
+    subjects = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    subjects.sort((a, b) =>
+      (a.name || "").localeCompare(b.name || "", "ja")
+    );
+
+    if (!subjects.some(s => s.id === selectedSubjectId)) {
+      selectedSubjectId = subjects.length ? subjects[0].id : null;
+    }
+
+    renderSubjects();
+    await loadUnits();
+
+  } catch (error) {
+    console.error(error);
+    alert("科目を読み込めませんでした。");
+  }
+}
+
+// 科目一覧の表示
+function renderSubjects() {
+  const list = document.getElementById("subjectList");
+
+  if (subjects.length === 0) {
+    list.innerHTML = `
+      <p class="empty-message">科目が登録されていません。</p>
+    `;
+    return;
+  }
+
+  list.innerHTML = subjects.map(subject => `
+    <div class="subject-item ${subject.id === selectedSubjectId ? "active" : ""}"
+         data-subject-id="${escapeHTML(subject.id)}">
+
+      <span class="subject-item-name">
+        ${escapeHTML(subject.name)}
+      </span>
+
+      <div class="item-actions">
+        <button data-action="edit-subject">編集</button>
+        <button class="delete-button" data-action="delete-subject">削除</button>
+      </div>
+
+    </div>
+  `).join("");
+}
+
+// 選択中の科目を取得
+function getSelectedSubject() {
+  return subjects.find(s => s.id === selectedSubjectId);
+}
+
+// 単元データの取得
+async function loadUnits() {
+  const list = document.getElementById("unitList");
+  const title = document.getElementById("unitPanelTitle");
+  const addButton = document.getElementById("addUnitButton");
+
+  const subject = getSelectedSubject();
+
+  if (!subject) {
+    title.textContent = "単元一覧";
+    addButton.disabled = true;
+    list.innerHTML = `
+      <p class="empty-message">科目を選択してください。</p>
+    `;
+    return;
+  }
+
+  title.textContent = subject.name + " の単元";
+  addButton.disabled = false;
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .doc(subject.id)
+      .collection("units")
+      .get();
+
+    const units = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    units.sort((a, b) =>
+      (a.name || "").localeCompare(b.name || "", "ja")
+    );
+
+    if (units.length === 0) {
+      list.innerHTML = `
+        <p class="empty-message">単元が登録されていません。</p>
+      `;
+      return;
+    }
+
+    list.innerHTML = units.map(unit => `
+      <div class="unit-item" data-unit-id="${escapeHTML(unit.id)}">
+        <span class="unit-name">${escapeHTML(unit.name)}</span>
+
+        <div class="item-actions">
+          <button data-action="edit-unit">編集</button>
+          <button class="delete-button" data-action="delete-unit">削除</button>
+        </div>
+      </div>
+    `).join("");
+
+  } catch (error) {
+    console.error(error);
+    list.innerHTML = `
+      <p class="empty-message">単元を読み込めませんでした。</p>
+    `;
+  }
+}
+
+// 科目の追加
+document.getElementById("addSubjectButton").addEventListener("click", async () => {
+  const name = prompt("科目名を入力してください。");
+
+  if (!name || !name.trim()) return;
+
+  try {
+    const doc = await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .add({
+        name: name.trim(),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    selectedSubjectId = doc.id;
+    await loadSubjects();
+
+  } catch (error) {
+    console.error(error);
+    alert("科目を追加できませんでした。");
+  }
+});
+
+// 科目一覧の操作
+document.getElementById("subjectList").addEventListener("click", async (event) => {
+  const item = event.target.closest(".subject-item");
+  if (!item) return;
+
+  const subject = subjects.find(s => s.id === item.dataset.subjectId);
+  if (!subject) return;
+
+  const action = event.target.dataset.action;
+
+  if (!action) {
+    selectedSubjectId = subject.id;
+    renderSubjects();
+    await loadUnits();
+    return;
+  }
+
+  if (action === "edit-subject") {
+    const name = prompt("新しい科目名を入力してください。", subject.name);
+
+    if (!name || !name.trim()) return;
+
+    try {
+      await db.collection("users")
+        .doc(currentUser.uid)
+        .collection("subjects")
+        .doc(subject.id)
+        .update({
+          name: name.trim()
+        });
+
+      await loadSubjects();
+
+    } catch (error) {
+      console.error(error);
+      alert("科目を編集できませんでした。");
+    }
+  }
+
+  if (action === "delete-subject") {
+    if (!confirm(`「${subject.name}」と、その単元を削除しますか？`)) return;
+
+    try {
+      const subjectRef = db.collection("users")
+        .doc(currentUser.uid)
+        .collection("subjects")
+        .doc(subject.id);
+
+      const units = await subjectRef.collection("units").get();
+
+      const batch = db.batch();
+
+      units.docs.forEach(doc => {
+        batch.delete(doc.ref);
+      });
+
+      batch.delete(subjectRef);
+
+      await batch.commit();
+
+      if (selectedSubjectId === subject.id) {
+        selectedSubjectId = null;
+      }
+
+      await loadSubjects();
+
+    } catch (error) {
+      console.error(error);
+      alert("科目を削除できませんでした。");
+    }
+  }
+});
+
+// 単元の追加
+document.getElementById("addUnitButton").addEventListener("click", async () => {
+  const subject = getSelectedSubject();
+  if (!subject) return;
+
+  const name = prompt("単元名を入力してください。");
+
+  if (!name || !name.trim()) return;
+
+  try {
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .doc(subject.id)
+      .collection("units")
+      .add({
+        name: name.trim(),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    await loadUnits();
+
+  } catch (error) {
+    console.error(error);
+    alert("単元を追加できませんでした。");
+  }
+});
+
+// 単元一覧の操作
+document.getElementById("unitList").addEventListener("click", async (event) => {
+  const item = event.target.closest(".unit-item");
+  if (!item) return;
+
+  const subject = getSelectedSubject();
+  if (!subject) return;
+
+  const unitId = item.dataset.unitId;
+  const action = event.target.dataset.action;
+
+  if (!action) return;
+
+  const unitRef = db.collection("users")
+    .doc(currentUser.uid)
+    .collection("subjects")
+    .doc(subject.id)
+    .collection("units")
+    .doc(unitId);
+
+  try {
+    const doc = await unitRef.get();
+    if (!doc.exists) return;
+
+    const unit = doc.data();
+
+    if (action === "edit-unit") {
+      const name = prompt("新しい単元名を入力してください。", unit.name);
+
+      if (!name || !name.trim()) return;
+
+      await unitRef.update({
+        name: name.trim()
+      });
+
+      await loadUnits();
+    }
+
+    if (action === "delete-unit") {
+      if (!confirm(`「${unit.name}」を削除しますか？`)) return;
+
+      await unitRef.delete();
+      await loadUnits();
+    }
+
+  } catch (error) {
+    console.error(error);
+    alert("単元を更新できませんでした。");
+  }
+});
 </script>
 
 </body>

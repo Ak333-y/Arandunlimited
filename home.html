@@ -616,7 +616,138 @@ button {
     grid-template-columns: 1fr;
   }
 }
+/* 問題の追加 */
 
+.add-question-container {
+  max-width: 850px;
+}
+
+.question-form-card {
+  background: #fff;
+  border: 1px solid #E5EAF1;
+  border-radius: 13px;
+  padding: 25px;
+  margin-top: 20px;
+}
+
+.question-form-group {
+  margin-bottom: 22px;
+}
+
+.question-form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #34445B;
+  margin-bottom: 9px;
+}
+
+.question-form-group input,
+.question-form-group select,
+.question-form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #DCE3EC;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+  color: #243247;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.question-form-group input:focus,
+.question-form-group select:focus,
+.question-form-group textarea:focus {
+  border-color: #3478C8;
+  box-shadow: 0 0 0 3px rgba(52,120,200,.1);
+}
+
+.question-form-group textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.question-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.question-type-options {
+  display: flex;
+  gap: 10px;
+}
+
+.question-type-option {
+  flex: 1;
+  padding: 13px;
+  border: 1px solid #DCE3EC;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  color: #52647D;
+  font-size: 14px;
+}
+
+.question-type-option:has(input:checked) {
+  border-color: #3478C8;
+  background: #EFF6FF;
+  color: #2465AD;
+}
+
+.question-type-option input {
+  margin-right: 6px;
+  width: auto;
+}
+
+.choice-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.choice-input input[type="radio"] {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.choice-input input[type="text"] {
+  flex: 1;
+}
+
+.save-question-button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #286BB5;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-question-button:hover {
+  background: #1D5797;
+}
+
+.save-question-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .question-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .question-form-card {
+    padding: 17px;
+  }
+  }
 </style>
 </head>
 
@@ -755,10 +886,113 @@ button {
 
 <!-- 問題の追加 -->
 <section id="addQuestionPage" class="manage-subpage" style="display:none">
-  <button class="back-button" onclick="showManageMenu()">← 問題管理に戻る</button>
+
+  <button class="back-button" onclick="showManageMenu()">
+    ← 問題管理に戻る
+  </button>
+
   <h1 class="page-title">問題の追加</h1>
-  <div class="panel">
-    <p class="placeholder">新しい問題を登録する画面。</p>
+
+  <div class="add-question-container">
+    <div class="question-form-card">
+
+      <form id="addQuestionForm">
+
+        <div class="question-form-row">
+          <div class="question-form-group">
+            <label for="questionSubject">科目</label>
+            <select id="questionSubject" required>
+              <option value="">科目を選択してください</option>
+            </select>
+          </div>
+
+          <div class="question-form-group">
+            <label for="questionUnit">単元</label>
+            <select id="questionUnit" required disabled>
+              <option value="">先に科目を選択してください</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="question-form-group">
+          <label>問題形式</label>
+
+          <div class="question-type-options">
+            <label class="question-type-option">
+              <input type="radio" name="questionType" value="short" checked>
+              一問一答
+            </label>
+
+            <label class="question-type-option">
+              <input type="radio" name="questionType" value="choice">
+              4択
+            </label>
+          </div>
+        </div>
+
+        <div class="question-form-group">
+          <label for="questionText">問題文</label>
+          <textarea id="questionText"
+            placeholder="問題文を入力してください"
+            required></textarea>
+        </div>
+
+        <div id="shortAnswerArea" class="question-form-group">
+          <label for="questionAnswer">正解</label>
+          <input type="text" id="questionAnswer"
+            placeholder="正解を入力してください">
+        </div>
+
+        <div id="choiceAnswerArea" style="display:none">
+
+          <div class="question-form-group">
+            <label>選択肢</label>
+
+            <div class="choice-input">
+              <input type="radio" name="correctChoice" value="0" checked>
+              <input type="text" class="choice-text"
+                placeholder="選択肢1">
+            </div>
+
+            <div class="choice-input">
+              <input type="radio" name="correctChoice" value="1">
+              <input type="text" class="choice-text"
+                placeholder="選択肢2">
+            </div>
+
+            <div class="choice-input">
+              <input type="radio" name="correctChoice" value="2">
+              <input type="text" class="choice-text"
+                placeholder="選択肢3">
+            </div>
+
+            <div class="choice-input">
+              <input type="radio" name="correctChoice" value="3">
+              <input type="text" class="choice-text"
+                placeholder="選択肢4">
+            </div>
+
+            <p style="font-size:12px;color:#8290A3">
+              正解の選択肢にチェックを入れてください。
+            </p>
+          </div>
+
+        </div>
+
+        <div class="question-form-group">
+          <label for="questionExplanation">解説（任意）</label>
+          <textarea id="questionExplanation"
+            placeholder="解説を入力してください"></textarea>
+        </div>
+
+        <button type="submit" class="save-question-button"
+          id="saveQuestionButton">
+          問題を保存する
+        </button>
+
+      </form>
+
+    </div>
   </div>
 </section>
 
@@ -1036,7 +1270,7 @@ document.getElementById("addEventButton").addEventListener("click", async () => 
   if (!title || !title.trim()) return;
 
   const category = prompt(
-    "種類を入力してな。\n1：学校\n2：個人\n3：勉強\n4：その他",
+    "種類を入力してください。\n1：学校\n2：個人\n3：勉強\n4：その他",
     "3"
   );
 
@@ -1448,6 +1682,266 @@ document.getElementById("unitList").addEventListener("click", async (event) => {
     alert("単元を更新できませんでした。");
   }
 });
+  // 問題の追加
+
+const questionSubject = document.getElementById("questionSubject");
+const questionUnit = document.getElementById("questionUnit");
+const addQuestionForm = document.getElementById("addQuestionForm");
+
+let questionSubjects = [];
+
+
+// 科目一覧を読み込む
+async function loadQuestionSubjects() {
+  if (!currentUser) return;
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .get();
+
+    questionSubjects = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    questionSubject.innerHTML =
+      '<option value="">科目を選択してください</option>';
+
+    questionSubjects.forEach(subject => {
+      const option = document.createElement("option");
+      option.value = subject.id;
+      option.textContent = subject.name;
+      questionSubject.appendChild(option);
+    });
+
+    questionUnit.innerHTML =
+      '<option value="">先に科目を選択してください</option>';
+
+    questionUnit.disabled = true;
+
+  } catch (error) {
+    console.error(error);
+    alert("科目を読み込めませんでした。");
+  }
+}
+
+
+// 科目変更時に単元を読み込む
+questionSubject.addEventListener("change", async () => {
+  const subjectId = questionSubject.value;
+
+  questionUnit.innerHTML =
+    '<option value="">単元を選択してください</option>';
+
+  questionUnit.disabled = true;
+
+  if (!subjectId) return;
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .doc(subjectId)
+      .collection("units")
+      .get();
+
+    snapshot.forEach(doc => {
+      const option = document.createElement("option");
+      option.value = doc.id;
+      option.textContent = doc.data().name;
+      questionUnit.appendChild(option);
+    });
+
+    questionUnit.disabled = snapshot.empty;
+
+  } catch (error) {
+    console.error(error);
+    alert("単元を読み込めませんでした。");
+  }
+});
+
+
+// 問題形式の切り替え
+document.querySelectorAll('input[name="questionType"]').forEach(radio => {
+  radio.addEventListener("change", () => {
+    const isChoice = radio.value === "choice" && radio.checked;
+
+    document.getElementById("shortAnswerArea").style.display =
+      isChoice ? "none" : "block";
+
+    document.getElementById("choiceAnswerArea").style.display =
+      isChoice ? "block" : "none";
+  });
+});
+
+
+// 問題を保存する
+addQuestionForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!currentUser) {
+    alert("ログインしてください。");
+    return;
+  }
+
+  const subjectId = questionSubject.value;
+  const unitId = questionUnit.value;
+  const type = document.querySelector(
+    'input[name="questionType"]:checked'
+  ).value;
+
+  const question = document.getElementById("questionText").value.trim();
+  const explanation = document.getElementById("questionExplanation").value.trim();
+
+  const subject = questionSubjects.find(s => s.id === subjectId);
+
+  if (!subject || !unitId || !question) {
+    alert("必須項目を入力してください。");
+    return;
+  }
+
+  let answer;
+  let options = [];
+
+  if (type === "short") {
+    answer = document.getElementById("questionAnswer").value.trim();
+
+    if (!answer) {
+      alert("正解を入力してください。");
+      return;
+    }
+
+  } else {
+    options = Array.from(
+      document.querySelectorAll(".choice-text")
+    ).map(input => input.value.trim());
+
+    if (options.some(option => !option)) {
+      alert("4つの選択肢をすべて入力してください。");
+      return;
+    }
+
+    answer = Number(
+      document.querySelector('input[name="correctChoice"]:checked').value
+    );
+  }
+
+  const saveButton = document.getElementById("saveQuestionButton");
+  saveButton.disabled = true;
+  saveButton.textContent = "保存中...";
+
+  try {
+    const unitDoc = await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .doc(subjectId)
+      .collection("units")
+      .doc(unitId)
+      .get();
+
+    if (!unitDoc.exists) {
+      throw new Error("選択した単元が見つかりません。");
+    }
+
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("questions")
+      .add({
+        subjectId: subjectId,
+        subjectName: subject.name,
+        unitId: unitId,
+        unitName: unitDoc.data().name,
+        type: type,
+        question: question,
+        answer: answer,
+        options: options,
+        explanation: explanation,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    alert("問題を保存しました。");
+
+    addQuestionForm.reset();
+
+    document.getElementById("shortAnswerArea").style.display = "block";
+    document.getElementById("choiceAnswerArea").style.display = "none";
+
+    questionUnit.innerHTML =
+      '<option value="">先に科目を選択してください</option>';
+
+    questionUnit.disabled = true;
+
+  } catch (error) {
+    console.error(error);
+    alert("問題を保存できませんでした。");
+  } finally {
+    saveButton.disabled = false;
+    saveButton.textContent = "問題を保存する";
+  }
+});
+  // 問題管理メニューの切り替え
+document.querySelectorAll("[data-manage]").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.manage;
+
+    document.querySelectorAll("main > section").forEach(section => {
+      section.style.display = "none";
+    });
+
+    if (page === "subjects") {
+      document.getElementById("subjectsPage").style.display = "block";
+    } else if (page === "questions") {
+      document.getElementById("questionsPage").style.display = "block";
+    } else if (page === "add") {
+      document.getElementById("addQuestionPage").style.display = "block";
+      loadQuestionSubjects();
+    }
+  });
+});
+
+
+// 問題追加画面の科目を読み込む
+async function loadQuestionSubjects() {
+  if (!currentUser) return;
+
+  questionSubject.innerHTML =
+    '<option value="">科目を選択してください</option>';
+
+  questionUnit.innerHTML =
+    '<option value="">先に科目を選択してください</option>';
+
+  questionUnit.disabled = true;
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .get();
+
+    questionSubjects = [];
+
+    snapshot.forEach(doc => {
+      const subject = {
+        id: doc.id,
+        name: doc.data().name
+      };
+
+      questionSubjects.push(subject);
+
+      const option = document.createElement("option");
+      option.value = subject.id;
+      option.textContent = subject.name;
+
+      questionSubject.appendChild(option);
+    });
+
+  } catch (error) {
+    console.error(error);
+    alert("科目を読み込めませんでした。");
+  }
+}
 </script>
 
 </body>

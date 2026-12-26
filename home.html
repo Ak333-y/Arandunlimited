@@ -761,7 +761,7 @@ function categoryName(category) {
 
 // 予定の追加
 document.getElementById("addEventButton").addEventListener("click", async () => {
-  const title = prompt("予定の名前を入力してな。");
+  const title = prompt("予定の名前を入力してください");
   if (!title || !title.trim()) return;
 
   const category = prompt(
@@ -779,7 +779,7 @@ document.getElementById("addEventButton").addEventListener("click", async () => 
   };
 
   if (!categories[category]) {
-    alert("1〜4の数字を入力してな。");
+    alert("1〜4の数字を入力してください");
     return;
   }
 
@@ -804,7 +804,7 @@ async function editEvent(id) {
   const event = events.find(e => e.id === id);
   if (!event) return;
 
-  const title = prompt("予定の名前を変更してな。", event.title);
+  const title = prompt("予定の名前を変更してください", event.title);
   if (!title || !title.trim()) return;
 
   try {

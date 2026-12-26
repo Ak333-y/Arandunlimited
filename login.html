@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ログイン | Arandunlimited</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      background: #f5f8fc;
+      font-family: "Maven Pro", sans-serif;
+      color: #172b4d;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 42px 36px;
+      background: #ffffff;
+      border: 1px solid #e7edf5;
+      border-radius: 18px;
+      box-shadow: 0 12px 40px rgba(31, 75, 130, 0.07);
+    }
+
+    .logo-area {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .logo {
+      width: 220px;
+      max-width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .subtitle {
+      margin-top: 12px;
+      color: #8794a8;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+
+    h1 {
+      font-size: 23px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .description {
+      text-align: center;
+      color: #8995a7;
+      font-size: 13px;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #46566d;
+    }
+
+    input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid #dce4ef;
+      border-radius: 9px;
+      outline: none;
+      font-size: 14px;
+      font-family: inherit;
+      color: #172b4d;
+      background: #fbfcfe;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: #4389e8;
+      box-shadow: 0 0 0 3px rgba(67, 137, 232, 0.10);
+      background: #ffffff;
+    }
+
+    .login-button {
+      width: 100%;
+      height: 49px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 9px;
+      background: #2676d9;
+      color: white;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .login-button:hover {
+      background: #1d65bd;
+    }
+
+    .login-button:active {
+      transform: scale(0.99);
+    }
+
+    .login-button:disabled {
+      background: #9bbbe2;
+      cursor: wait;
+    }
+
+    .error-message {
+      display: none;
+      margin-top: 18px;
+      padding: 11px 13px;
+      border-radius: 8px;
+      background: #fff1f1;
+      color: #d34d4d;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      color: #a0aabb;
+      font-size: 11px;
+    }
+
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 36px 24px;
+      }
+
+      .logo {
+        width: 190px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="login-container">
+
+    <div class="logo-area">
+      <img src="logo.png" alt="Arandunlimited" class="logo">
+      <p class="subtitle">PERSONAL LEARNING PLATFORM</p>
+    </div>
+
+    <h1>ログイン</h1>
+    <p class="description">アカウントにログインしてください。</p>
+
+    <form id="loginForm">
+
+      <div class="form-group">
+        <label for="email">メールアドレス</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="メールアドレスを入力"
+          autocomplete="username"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">パスワード</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="パスワードを入力"
+          autocomplete="current-password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="login-button" id="loginButton">
+        ログイン
+      </button>
+
+      <div class="error-message" id="errorMessage"></div>
+
+    </form>
+
+    <div class="footer">
+      © Arandunlimited
+    </div>
+
+  </main>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+  <script>
+    // Firebase設定
+    // Firebase Consoleから自分の設定情報に置き換える
+    const firebaseConfig = {
+      apiKey: "AIzaSyDN6P68kNijJzyAtVagOiNIzbPSG0HnnEo",
+  authDomain: "arandunlimited.firebaseapp.com",
+  projectId: "arandunlimited",
+  storageBucket: "arandunlimited.firebasestorage.app",
+  messagingSenderId: "707871719233",
+  appId: "1:707871719233:web:b6df59618db976be346bc0",
+  measurementId: "G-XNDDM5EM11"
+};
+
+
+    // Firebase初期化
+    firebase.initializeApp(firebaseConfig);
+
+    const auth = firebase.auth();
+
+    // ログイン状態を確認
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        location.replace("home.html");
+      }
+    });
+
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const errorMessage = document.getElementById("errorMessage");
+
+    // ログイン処理
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      errorMessage.style.display = "none";
+      loginButton.disabled = true;
+      loginButton.textContent = "ログイン中...";
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+
+        // 認証状態の確認後、home.htmlへ移動
+        location.replace("home.html");
+
+      } catch (error) {
+
+        let message = "ログインに失敗しました。";
+
+        switch (error.code) {
+          case "auth/invalid-email":
+            message = "メールアドレスの形式を確認してください。";
+            break;
+
+          case "auth/user-not-found":
+          case "auth/wrong-password":
+          case "auth/invalid-credential":
+            message = "メールアドレスまたはパスワードが違います。";
+            break;
+
+          case "auth/too-many-requests":
+            message = "ログイン試行回数が多すぎます。しばらくしてから再度お試しください。";
+            break;
+
+          case "auth/network-request-failed":
+            message = "ネットワーク接続を確認してください。";
+            break;
+
+          default:
+            message = "ログインできませんでした。設定を確認してください。";
+        }
+
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+
+        loginButton.disabled = false;
+        loginButton.textContent = "ログイン";
+      }
+    });
+  </script>
+
+</body>
+</html>

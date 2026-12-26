@@ -435,6 +435,63 @@ button {
     height: 28px;
   }
 }
+  
+/* 問題管理メニュー */
+
+.manage-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.manage-card {
+  text-align: left;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 25px;
+  min-height: 165px;
+  transition: .2s;
+}
+
+.manage-card:hover {
+  border-color: #8EAFE0;
+  background: #F9FBFF;
+  transform: translateY(-2px);
+}
+
+.manage-card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.manage-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 13px 0 20px;
+}
+
+.manage-card span {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.back-button {
+  border: 1px solid var(--line);
+  background: white;
+  color: #64748B;
+  padding: 9px 14px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+}
+
+.back-button:hover {
+  background: var(--blue-light);
+}
+
 </style>
 </head>
 
@@ -495,12 +552,61 @@ button {
       </div>
     </section>
 
-    <section id="otherPage" style="display:none">
-      <h1 class="page-title" id="otherPageTitle"></h1>
-      <div class="panel">
-        <p class="placeholder" id="otherPageText"></p>
-      </div>
-    </section>
+    
+<!-- 問題管理メニュー -->
+<section id="managePage" style="display:none">
+  <h1 class="page-title">問題管理</h1>
+
+  <div class="manage-menu">
+
+    <button class="manage-card" data-manage="subjects">
+      <div class="manage-card-title">科目・単元の管理</div>
+      <p>科目と単元の追加・編集・削除</p>
+      <span>管理画面へ →</span>
+    </button>
+
+    <button class="manage-card" data-manage="questions">
+      <div class="manage-card-title">問題管理</div>
+      <p>登録済みの問題の確認・編集・削除</p>
+      <span>管理画面へ →</span>
+    </button>
+
+    <button class="manage-card" data-manage="add">
+      <div class="manage-card-title">問題の追加</div>
+      <p>新しい問題を登録する</p>
+      <span>追加画面へ →</span>
+    </button>
+
+  </div>
+</section>
+
+<!-- 科目・単元の管理 -->
+<section id="subjectsPage" class="manage-subpage" style="display:none">
+  <button class="back-button" onclick="showManageMenu()">← 問題管理に戻る</button>
+  <h1 class="page-title">科目・単元の管理</h1>
+  <div class="panel">
+    <p class="placeholder">科目と単元の追加・編集・削除を行う画面。</p>
+  </div>
+</section>
+
+<!-- 問題管理 -->
+<section id="questionsPage" class="manage-subpage" style="display:none">
+  <button class="back-button" onclick="showManageMenu()">← 問題管理に戻る</button>
+  <h1 class="page-title">問題管理</h1>
+  <div class="panel">
+    <p class="placeholder">登録済みの問題を一覧表示する画面。</p>
+  </div>
+</section>
+
+<!-- 問題の追加 -->
+<section id="addQuestionPage" class="manage-subpage" style="display:none">
+  <button class="back-button" onclick="showManageMenu()">← 問題管理に戻る</button>
+  <h1 class="page-title">問題の追加</h1>
+  <div class="panel">
+    <p class="placeholder">新しい問題を登録する画面。</p>
+  </div>
+</section>
+
   </main>
 </div>
 
@@ -834,6 +940,41 @@ async function deleteEvent(id) {
     console.error(error);
   }
 }
+  
+// 問題管理の画面切り替え
+
+const managePages = [
+  "managePage",
+  "subjectsPage",
+  "questionsPage",
+  "addQuestionPage"
+];
+
+function hideManagePages() {
+  managePages.forEach(id => {
+    document.getElementById(id).style.display = "none";
+  });
+}
+
+function showManageMenu() {
+  hideManagePages();
+  document.getElementById("managePage").style.display = "block";
+}
+
+document.querySelectorAll("[data-manage]").forEach(button => {
+  button.addEventListener("click", () => {
+    hideManagePages();
+
+    const page = {
+      subjects: "subjectsPage",
+      questions: "questionsPage",
+      add: "addQuestionPage"
+    }[button.dataset.manage];
+
+    document.getElementById(page).style.display = "block";
+  });
+});
+
 </script>
 
 </body>

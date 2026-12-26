@@ -1006,8 +1006,9 @@ button {
 
 <script>
 // index.html と同じFirebase設定を入れる
+
 const firebaseConfig = {
- apiKey: "AIzaSyDN6P68kNijJzyAtVagOiNIzbPSG0HnnEo",
+  apiKey: "AIzaSyDN6P68kNijJzyAtVagOiNIzbPSG0HnnEo",
   authDomain: "arandunlimited.firebaseapp.com",
   projectId: "arandunlimited",
   storageBucket: "arandunlimited.firebasestorage.app",
@@ -1029,7 +1030,6 @@ let displayedMonth = new Date();
 const app = document.getElementById("app");
 
 // ログイン状態の確認
-// 未ログインなら画面を表示せずログイン画面へ戻す
 auth.onAuthStateChanged(async (user) => {
   if (!user) {
     location.replace("index.html");
@@ -1050,8 +1050,6 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
   await auth.signOut();
   location.replace("index.html");
 });
-
-// ページ切り替え
 
 // ページ切り替え
 const pageNames = {
@@ -1094,7 +1092,6 @@ document.querySelectorAll(".nav button[data-page]").forEach(button => {
     }
   });
 });
-
 
 // 日付を YYYY-MM-DD にする
 function dateKey(date) {
@@ -1339,9 +1336,8 @@ async function deleteEvent(id) {
     console.error(error);
   }
 }
-  
-// 問題管理の画面切り替え
 
+// 問題管理の画面切り替え
 const managePages = [
   "managePage",
   "subjectsPage",
@@ -1360,21 +1356,7 @@ function showManageMenu() {
   document.getElementById("managePage").style.display = "block";
 }
 
-document.querySelectorAll("[data-manage]").forEach(button => {
-  button.addEventListener("click", () => {
-    hideManagePages();
-
-    const page = {
-      subjects: "subjectsPage",
-      questions: "questionsPage",
-      add: "addQuestionPage"
-    }[button.dataset.manage];
-
-    document.getElementById(page).style.display = "block";
-  });
-});
 // 科目・単元の管理
-
 let subjects = [];
 let selectedSubjectId = null;
 
@@ -1580,7 +1562,6 @@ document.getElementById("subjectList").addEventListener("click", async (event) =
         .doc(subject.id);
 
       const units = await subjectRef.collection("units").get();
-
       const batch = db.batch();
 
       units.docs.forEach(doc => {
@@ -1588,7 +1569,6 @@ document.getElementById("subjectList").addEventListener("click", async (event) =
       });
 
       batch.delete(subjectRef);
-
       await batch.commit();
 
       if (selectedSubjectId === subject.id) {
@@ -1682,18 +1662,25 @@ document.getElementById("unitList").addEventListener("click", async (event) => {
     alert("単元を更新できませんでした。");
   }
 });
-  // 問題の追加
 
+// 問題の追加
 const questionSubject = document.getElementById("questionSubject");
 const questionUnit = document.getElementById("questionUnit");
 const addQuestionForm = document.getElementById("addQuestionForm");
 
 let questionSubjects = [];
 
-
 // 科目一覧を読み込む
 async function loadQuestionSubjects() {
   if (!currentUser) return;
+
+  questionSubject.innerHTML =
+    '<option value="">科目を選択してください</option>';
+
+  questionUnit.innerHTML =
+    '<option value="">先に科目を選択してください</option>';
+
+  questionUnit.disabled = true;
 
   try {
     const snapshot = await db.collection("users")
@@ -1706,9 +1693,6 @@ async function loadQuestionSubjects() {
       ...doc.data()
     }));
 
-    questionSubject.innerHTML =
-      '<option value="">科目を選択してください</option>';
-
     questionSubjects.forEach(subject => {
       const option = document.createElement("option");
       option.value = subject.id;
@@ -1716,17 +1700,11 @@ async function loadQuestionSubjects() {
       questionSubject.appendChild(option);
     });
 
-    questionUnit.innerHTML =
-      '<option value="">先に科目を選択してください</option>';
-
-    questionUnit.disabled = true;
-
   } catch (error) {
     console.error(error);
     alert("科目を読み込めませんでした。");
   }
 }
-
 
 // 科目変更時に単元を読み込む
 questionSubject.addEventListener("change", async () => {
@@ -1762,7 +1740,6 @@ questionSubject.addEventListener("change", async () => {
   }
 });
 
-
 // 問題形式の切り替え
 document.querySelectorAll('input[name="questionType"]').forEach(radio => {
   radio.addEventListener("change", () => {
@@ -1775,7 +1752,6 @@ document.querySelectorAll('input[name="questionType"]').forEach(radio => {
       isChoice ? "block" : "none";
   });
 });
-
 
 // 問題を保存する
 addQuestionForm.addEventListener("submit", async (event) => {
@@ -1881,68 +1857,29 @@ addQuestionForm.addEventListener("submit", async (event) => {
     saveButton.textContent = "問題を保存する";
   }
 });
-  // 問題管理メニューの切り替え
-document.querySelectorAll("[data-manage]").forEach(button => {
-  button.addEventListener("click", () => {
-    const page = button.dataset.manage;
 
-    document.querySelectorAll("main > section").forEach(section => {
-      section.style.display = "none";
-    });
+// 問題管理メニューの切り替え
+document.querySelectorAll("[data-manage]").forEach(button => {
+  button.addEventListener("click", async () => {
+    hideManagePages();
+
+    const page = button.dataset.manage;
 
     if (page === "subjects") {
       document.getElementById("subjectsPage").style.display = "block";
+      await loadSubjects();
+
     } else if (page === "questions") {
       document.getElementById("questionsPage").style.display = "block";
+
     } else if (page === "add") {
       document.getElementById("addQuestionPage").style.display = "block";
-      loadQuestionSubjects();
+      await loadQuestionSubjects();
     }
   });
 });
-
-
-// 問題追加画面の科目を読み込む
-async function loadQuestionSubjects() {
-  if (!currentUser) return;
-
-  questionSubject.innerHTML =
-    '<option value="">科目を選択してください</option>';
-
-  questionUnit.innerHTML =
-    '<option value="">先に科目を選択してください</option>';
-
-  questionUnit.disabled = true;
-
-  try {
-    const snapshot = await db.collection("users")
-      .doc(currentUser.uid)
-      .collection("subjects")
-      .get();
-
-    questionSubjects = [];
-
-    snapshot.forEach(doc => {
-      const subject = {
-        id: doc.id,
-        name: doc.data().name
-      };
-
-      questionSubjects.push(subject);
-
-      const option = document.createElement("option");
-      option.value = subject.id;
-      option.textContent = subject.name;
-
-      questionSubject.appendChild(option);
-    });
-
-  } catch (error) {
-    console.error(error);
-    alert("科目を読み込めませんでした。");
-  }
-}
 </script>
+
 
 </body>
 </html>

@@ -663,14 +663,21 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 });
 
 // ページ切り替え
+
+// ページ切り替え
 const pageNames = {
   home: "ホーム",
   problems: "問題",
-  manage: "問題管理",
   wrong: "間違えた問題",
   analysis: "学習分析",
   settings: "設定"
 };
+
+function hideAllPages() {
+  document.querySelectorAll("main > section").forEach(section => {
+    section.style.display = "none";
+  });
+}
 
 document.querySelectorAll(".nav button[data-page]").forEach(button => {
   button.addEventListener("click", () => {
@@ -681,21 +688,24 @@ document.querySelectorAll(".nav button[data-page]").forEach(button => {
 
     button.classList.add("active");
 
+    hideAllPages();
+
     if (page === "home") {
       document.getElementById("homePage").style.display = "block";
-      document.getElementById("otherPage").style.display = "none";
+    } else if (page === "manage") {
+      showManageMenu();
     } else {
-      document.getElementById("homePage").style.display = "none";
-      document.getElementById("otherPage").style.display = "block";
+      const pageElement = document.getElementById(page + "Page");
 
-      document.getElementById("otherPageTitle").textContent =
-        pageNames[page];
-
-      document.getElementById("otherPageText").textContent =
-        "このページはこれから実装していくで。";
+      if (pageElement) {
+        pageElement.style.display = "block";
+        const title = pageElement.querySelector(".page-title");
+        if (title) title.textContent = pageNames[page];
+      }
     }
   });
 });
+
 
 // 日付を YYYY-MM-DD にする
 function dateKey(date) {

@@ -1,0 +1,840 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arandunlimited</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --blue: #2459A6;
+  --blue-light: #EAF2FF;
+  --text: #263449;
+  --muted: #8290A3;
+  --line: #E6EAF0;
+  --bg: #F6F8FB;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Maven Pro', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+#app {
+  display: none;
+}
+
+/* サイドバー */
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 245px;
+  background: #fff;
+  border-right: 1px solid var(--line);
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.logo {
+  width: 180px;
+  max-width: 100%;
+  margin: 0 0 42px 5px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nav button {
+  border: none;
+  background: transparent;
+  color: #627086;
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: 9px;
+  font-size: 15px;
+  transition: .2s;
+}
+
+.nav button:hover {
+  background: #F3F6FA;
+}
+
+.nav button.active {
+  background: var(--blue-light);
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.nav-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 20px 5px;
+}
+
+.nav .logout {
+  color: #D94B55;
+}
+
+/* メイン */
+
+.main {
+  margin-left: 245px;
+  padding: 42px;
+  min-height: 100vh;
+}
+
+.page-title {
+  font-size: 27px;
+  font-weight: 700;
+  margin: 0 0 30px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 25px;
+  margin-bottom: 24px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.panel-heading h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+/* カレンダー */
+
+.calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.calendar-controls button {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  color: #52647D;
+  font-size: 18px;
+}
+
+.calendar-controls button:hover {
+  background: var(--blue-light);
+}
+
+#monthLabel {
+  font-size: 19px;
+  font-weight: 700;
+  min-width: 110px;
+  text-align: center;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.weekday {
+  text-align: center;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8793A4;
+}
+
+.weekday.sunday {
+  color: #DC5058;
+}
+
+.weekday.saturday {
+  color: #3479D1;
+}
+
+.day {
+  min-height: 83px;
+  border: 1px solid #EDF0F4;
+  border-radius: 9px;
+  background: #fff;
+  padding: 9px 7px;
+  text-align: left;
+  color: var(--text);
+  transition: .15s;
+}
+
+.day:hover {
+  border-color: #9DBBE9;
+  background: #F8FAFE;
+}
+
+.day.selected {
+  border: 2px solid var(--blue);
+  background: #F1F6FF;
+}
+
+.day.other-month {
+  opacity: .32;
+}
+
+.day-number {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.day.sunday .day-number {
+  color: #DC5058;
+}
+
+.day.saturday .day-number {
+  color: #3479D1;
+}
+
+.day.today .day-number {
+  background: var(--blue);
+  color: white !important;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.event-dot {
+  display: block;
+  font-size: 10px;
+  padding: 3px 5px;
+  border-radius: 4px;
+  margin-top: 3px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.school { background: #E6F0FF; color: #2862AE; }
+.personal { background: #F0E9FF; color: #7950B5; }
+.study { background: #E4F5EB; color: #34845A; }
+.other { background: #EEF0F3; color: #687586; }
+
+.more-events {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* 予定 */
+
+.add-button {
+  border: none;
+  background: var(--blue);
+  color: white;
+  padding: 10px 17px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.add-button:hover {
+  background: #174789;
+}
+
+.event-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.event-item:last-child {
+  border-bottom: none;
+}
+
+.event-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.event-color {
+  width: 5px;
+  height: 34px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.event-info strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.event-info small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.event-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.event-actions button {
+  border: 1px solid var(--line);
+  background: white;
+  color: #64748B;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 22px 5px;
+}
+
+/* その他ページ */
+
+.placeholder {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* スマホ */
+
+@media (max-width: 800px) {
+  .sidebar {
+    width: 190px;
+    padding: 22px 12px;
+  }
+
+  .main {
+    margin-left: 190px;
+    padding: 25px 17px;
+  }
+
+  .logo {
+    width: 150px;
+  }
+
+  .day {
+    min-height: 65px;
+    padding: 5px 3px;
+  }
+
+  .event-dot {
+    font-size: 9px;
+    padding: 2px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 560px) {
+  .sidebar {
+    width: 145px;
+    padding: 18px 8px;
+  }
+
+  .main {
+    margin-left: 145px;
+    padding: 20px 10px;
+  }
+
+  .logo {
+    width: 120px;
+    margin-bottom: 28px;
+  }
+
+  .nav button {
+    font-size: 12px;
+    padding: 12px 8px;
+  }
+
+  .page-title {
+    font-size: 21px;
+  }
+
+  .panel {
+    padding: 10px;
+  }
+
+  .calendar-grid {
+    gap: 3px;
+  }
+
+  .day {
+    min-height: 49px;
+    padding: 3px 2px;
+    border-radius: 5px;
+  }
+
+  .day-number {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+
+  .event-dot {
+    font-size: 8px;
+  }
+
+  .more-events {
+    font-size: 8px;
+  }
+
+  #monthLabel {
+    font-size: 15px;
+    min-width: 85px;
+  }
+
+  .calendar-controls {
+    gap: 5px;
+  }
+
+  .calendar-controls button {
+    width: 28px;
+    height: 28px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ログイン確認が終わるまで非表示 -->
+<div id="app">
+
+  <aside class="sidebar">
+    <img src="logo.png" alt="Arandunlimited" class="logo">
+
+    <nav class="nav">
+      <button class="active" data-page="home">ホーム</button>
+      <button data-page="problems">問題</button>
+      <button data-page="manage">問題管理</button>
+      <button data-page="wrong">間違えた問題</button>
+      <button data-page="analysis">学習分析</button>
+
+      <div class="nav-divider"></div>
+
+      <button data-page="settings">設定</button>
+      <button class="logout" id="logoutButton">ログアウト</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <section id="homePage">
+      <h1 class="page-title">ホーム</h1>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h2>カレンダー</h2>
+
+          <div class="calendar-controls">
+            <button id="prevMonth">‹</button>
+            <span id="monthLabel"></span>
+            <button id="nextMonth">›</button>
+          </div>
+        </div>
+
+        <div class="calendar-grid" id="calendar">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2 id="selectedDateLabel">予定</h2>
+          </div>
+          <button class="add-button" id="addEventButton">
+            ＋ 予定を追加
+          </button>
+        </div>
+
+        <div id="eventList">
+          <p class="empty">予定を読み込んでいます...</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="otherPage" style="display:none">
+      <h1 class="page-title" id="otherPageTitle"></h1>
+      <div class="panel">
+        <p class="placeholder" id="otherPageText"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+// index.html と同じFirebase設定を入れる
+const firebaseConfig = {
+ apiKey: "AIzaSyDN6P68kNijJzyAtVagOiNIzbPSG0HnnEo",
+  authDomain: "arandunlimited.firebaseapp.com",
+  projectId: "arandunlimited",
+  storageBucket: "arandunlimited.firebasestorage.app",
+  messagingSenderId: "707871719233",
+  appId: "1:707871719233:web:b6df59618db976be346bc0",
+  measurementId: "G-XNDDM5EM11"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+let events = [];
+let selectedDate = new Date();
+let displayedMonth = new Date();
+
+const app = document.getElementById("app");
+
+// ログイン状態の確認
+// 未ログインなら画面を表示せずログイン画面へ戻す
+auth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    location.replace("index.html");
+    return;
+  }
+
+  currentUser = user;
+  app.style.display = "block";
+
+  loadEvents();
+  renderCalendar();
+});
+
+// ログアウト
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  if (!confirm("ログアウトしますか？")) return;
+
+  await auth.signOut();
+  location.replace("index.html");
+});
+
+// ページ切り替え
+const pageNames = {
+  home: "ホーム",
+  problems: "問題",
+  manage: "問題管理",
+  wrong: "間違えた問題",
+  analysis: "学習分析",
+  settings: "設定"
+};
+
+document.querySelectorAll(".nav button[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+
+    document.querySelectorAll(".nav button[data-page]")
+      .forEach(b => b.classList.remove("active"));
+
+    button.classList.add("active");
+
+    if (page === "home") {
+      document.getElementById("homePage").style.display = "block";
+      document.getElementById("otherPage").style.display = "none";
+    } else {
+      document.getElementById("homePage").style.display = "none";
+      document.getElementById("otherPage").style.display = "block";
+
+      document.getElementById("otherPageTitle").textContent =
+        pageNames[page];
+
+      document.getElementById("otherPageText").textContent =
+        "このページはこれから実装していくで。";
+    }
+  });
+});
+
+// 日付を YYYY-MM-DD にする
+function dateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+// HTML表示用の文字エスケープ
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// カレンダー描画
+function renderCalendar() {
+  const calendar = document.getElementById("calendar");
+  calendar.innerHTML = "";
+
+  const year = displayedMonth.getFullYear();
+  const month = displayedMonth.getMonth();
+
+  document.getElementById("monthLabel").textContent =
+    `${year}年 ${month + 1}月`;
+
+  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+
+  weekdays.forEach((day, index) => {
+    const el = document.createElement("div");
+    el.className = "weekday";
+
+    if (index === 0) el.classList.add("sunday");
+    if (index === 6) el.classList.add("saturday");
+
+    el.textContent = day;
+    calendar.appendChild(el);
+  });
+
+  const firstDay = new Date(year, month, 1);
+  const startDate = new Date(year, month, 1 - firstDay.getDay());
+  const todayKey = dateKey(new Date());
+
+  for (let i = 0; i < 42; i++) {
+    const date = new Date(startDate);
+    date.setDate(startDate.getDate() + i);
+
+    const key = dateKey(date);
+    const dayEvents = events.filter(e => e.date === key);
+
+    const button = document.createElement("button");
+    button.className = "day";
+
+    if (date.getMonth() !== month) button.classList.add("other-month");
+    if (key === dateKey(selectedDate)) button.classList.add("selected");
+    if (key === todayKey) button.classList.add("today");
+    if (date.getDay() === 0) button.classList.add("sunday");
+    if (date.getDay() === 6) button.classList.add("saturday");
+
+    let html = `<span class="day-number">${date.getDate()}</span>`;
+
+    dayEvents.slice(0, 2).forEach(event => {
+      html += `<span class="event-dot ${event.category}">
+        ${escapeHTML(event.title)}
+      </span>`;
+    });
+
+    if (dayEvents.length > 2) {
+      html += `<span class="more-events">+${dayEvents.length - 2}件</span>`;
+    }
+
+    button.innerHTML = html;
+
+    button.addEventListener("click", () => {
+      selectedDate = new Date(date);
+      renderCalendar();
+      renderEventList();
+    });
+
+    calendar.appendChild(button);
+  }
+
+  renderEventList();
+}
+
+// 月移動
+document.getElementById("prevMonth").addEventListener("click", () => {
+  displayedMonth.setMonth(displayedMonth.getMonth() - 1);
+  renderCalendar();
+});
+
+document.getElementById("nextMonth").addEventListener("click", () => {
+  displayedMonth.setMonth(displayedMonth.getMonth() + 1);
+  renderCalendar();
+});
+
+// Firestoreから予定を読み込む
+function loadEvents() {
+  db.collection("users")
+    .doc(currentUser.uid)
+    .collection("calendarEvents")
+    .onSnapshot(snapshot => {
+      events = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      renderCalendar();
+    }, error => {
+      console.error("予定の読み込みエラー:", error);
+      document.getElementById("eventList").innerHTML =
+        '<p class="empty">予定を読み込めませんでした。</p>';
+    });
+}
+
+// 選択日の予定を表示
+function renderEventList() {
+  const key = dateKey(selectedDate);
+  const list = document.getElementById("eventList");
+
+  document.getElementById("selectedDateLabel").textContent =
+    `${selectedDate.getFullYear()}年${selectedDate.getMonth() + 1}月${selectedDate.getDate()}日の予定`;
+
+  const dayEvents = events.filter(e => e.date === key);
+
+  if (dayEvents.length === 0) {
+    list.innerHTML = '<p class="empty">この日の予定はありません。</p>';
+    return;
+  }
+
+  const colors = {
+    school: "#4383D5",
+    personal: "#9870D0",
+    study: "#48A575",
+    other: "#9AA4B2"
+  };
+
+  list.innerHTML = dayEvents.map(event => `
+    <div class="event-item">
+      <div class="event-info">
+        <span class="event-color" style="background:${colors[event.category] || colors.other}"></span>
+        <div>
+          <strong>${escapeHTML(event.title)}</strong>
+          <small>${categoryName(event.category)}</small>
+        </div>
+      </div>
+
+      <div class="event-actions">
+        <button onclick="editEvent('${event.id}')">編集</button>
+        <button onclick="deleteEvent('${event.id}')">削除</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function categoryName(category) {
+  return {
+    school: "学校",
+    personal: "個人",
+    study: "勉強",
+    other: "その他"
+  }[category] || "その他";
+}
+
+// 予定の追加
+document.getElementById("addEventButton").addEventListener("click", async () => {
+  const title = prompt("予定の名前を入力してな。");
+  if (!title || !title.trim()) return;
+
+  const category = prompt(
+    "種類を入力してな。\n1：学校\n2：個人\n3：勉強\n4：その他",
+    "3"
+  );
+
+  if (category === null) return;
+
+  const categories = {
+    "1": "school",
+    "2": "personal",
+    "3": "study",
+    "4": "other"
+  };
+
+  if (!categories[category]) {
+    alert("1〜4の数字を入力してな。");
+    return;
+  }
+
+  try {
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("calendarEvents")
+      .add({
+        title: title.trim(),
+        category: categories[category],
+        date: dateKey(selectedDate),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+  } catch (error) {
+    alert("予定を保存できませんでした。");
+    console.error(error);
+  }
+});
+
+// 予定の編集
+async function editEvent(id) {
+  const event = events.find(e => e.id === id);
+  if (!event) return;
+
+  const title = prompt("予定の名前を変更してな。", event.title);
+  if (!title || !title.trim()) return;
+
+  try {
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("calendarEvents")
+      .doc(id)
+      .update({ title: title.trim() });
+  } catch (error) {
+    alert("編集できませんでした。");
+    console.error(error);
+  }
+}
+
+// 予定の削除
+async function deleteEvent(id) {
+  if (!confirm("この予定を削除しますか？")) return;
+
+  try {
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("calendarEvents")
+      .doc(id)
+      .delete();
+  } catch (error) {
+    alert("削除できませんでした。");
+    console.error(error);
+  }
+}
+</script>
+
+</body>
+</html>

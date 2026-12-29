@@ -748,6 +748,120 @@ button {
     padding: 17px;
   }
   }
+  
+/* 問題管理一覧 */
+
+.question-filter {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.question-filter input,
+.question-filter select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.question-filter input:focus,
+.question-filter select:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+
+.question-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 17px;
+  margin-bottom: 12px;
+  background: #fff;
+}
+
+.question-card-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.question-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.question-tag {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+.question-tag.type {
+  background: #F0E9FF;
+  color: #7950B5;
+}
+
+.question-card-text {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.question-card-answer {
+  margin-top: 10px;
+  color: #34845A;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.question-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.question-card-actions button {
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: #64748B;
+  font-size: 12px;
+}
+
+.question-card-actions button:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.question-card-actions .delete-question-button:hover {
+  border-color: #D94B55;
+  color: #D94B55;
+}
+
+@media (max-width: 750px) {
+  .question-filter {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .question-filter {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 
@@ -875,14 +989,48 @@ button {
   </div>
 </section>
 
+
 <!-- 問題管理 -->
 <section id="questionsPage" class="manage-subpage" style="display:none">
-  <button class="back-button" onclick="showManageMenu()">← 問題管理に戻る</button>
+
+  <button class="back-button" onclick="showManageMenu()">
+    ← 問題管理に戻る
+  </button>
+
   <h1 class="page-title">問題管理</h1>
+
   <div class="panel">
-    <p class="placeholder">登録済みの問題を一覧表示する画面。</p>
+    <div class="panel-heading">
+      <h2>登録済みの問題</h2>
+      <span id="questionCount">0問</span>
+    </div>
+
+    <div class="question-filter">
+      <input type="text" id="questionSearch"
+        placeholder="問題文・正解から検索">
+
+      <select id="filterSubject">
+        <option value="">すべての科目</option>
+      </select>
+
+      <select id="filterUnit" disabled>
+        <option value="">すべての単元</option>
+      </select>
+
+      <select id="filterType">
+        <option value="">すべての形式</option>
+        <option value="short">一問一答</option>
+        <option value="choice">4択</option>
+      </select>
+    </div>
+
+    <div id="questionList">
+      <p class="empty-message">問題を読み込んでいます...</p>
+    </div>
   </div>
+
 </section>
+
 
 <!-- 問題の追加 -->
 <section id="addQuestionPage" class="manage-subpage" style="display:none">
@@ -1336,6 +1484,238 @@ async function deleteEvent(id) {
     console.error(error);
   }
 }
+  
+// 問題管理一覧
+
+let managedQuestions = [];
+
+const questionList = document.getElementById("questionList");
+const questionSearch = document.getElementById("questionSearch");
+const filterSubject = document.getElementById("filterSubject");
+const filterUnit = document.getElementById("filterUnit");
+const filterType = document.getElementById("filterType");
+
+// 問題一覧の読み込み
+async function loadManagedQuestions() {
+  if (!currentUser) return;
+
+  questionList.innerHTML =
+    '<p class="empty-message">問題を読み込んでいます...</p>';
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("questions")
+      .get();
+
+    managedQuestions = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    managedQuestions.sort((a, b) => {
+      const dateA = a.createdAt?.toMillis?.() || 0;
+      const dateB = b.createdAt?.toMillis?.() || 0;
+      return dateB - dateA;
+    });
+
+    renderManagedQuestions();
+
+  } catch (error) {
+    console.error(error);
+    questionList.innerHTML =
+      '<p class="empty-message">問題を読み込めませんでした。</p>';
+  }
+}
+
+// 科目フィルター
+async function loadQuestionFilters() {
+  filterSubject.innerHTML =
+    '<option value="">すべての科目</option>';
+
+  filterUnit.innerHTML =
+    '<option value="">すべての単元</option>';
+
+  filterUnit.disabled = true;
+
+  try {
+    const snapshot = await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .get();
+
+    snapshot.docs.forEach(doc => {
+      const subject = doc.data();
+      const option = document.createElement("option");
+
+      option.value = doc.id;
+      option.textContent = subject.name;
+
+      filterSubject.appendChild(option);
+    });
+
+  } catch (error) {
+    console.error(error);
+    alert("科目フィルターを読み込めませんでした。");
+  }
+}
+
+// 科目変更時
+filterSubject.addEventListener("change", async () => {
+  const subjectId = filterSubject.value;
+
+  filterUnit.innerHTML =
+    '<option value="">すべての単元</option>';
+
+  filterUnit.disabled = true;
+
+  if (subjectId) {
+    try {
+      const snapshot = await db.collection("users")
+        .doc(currentUser.uid)
+        .collection("subjects")
+        .doc(subjectId)
+        .collection("units")
+        .get();
+
+      snapshot.docs.forEach(doc => {
+        const option = document.createElement("option");
+        option.value = doc.id;
+        option.textContent = doc.data().name;
+        filterUnit.appendChild(option);
+      });
+
+      filterUnit.disabled = snapshot.empty;
+
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  renderManagedQuestions();
+});
+
+// 絞り込み
+questionSearch.addEventListener("input", renderManagedQuestions);
+filterUnit.addEventListener("change", renderManagedQuestions);
+filterType.addEventListener("change", renderManagedQuestions);
+
+// 問題一覧の描画
+function renderManagedQuestions() {
+  const keyword = questionSearch.value.trim().toLowerCase();
+  const subjectId = filterSubject.value;
+  const unitId = filterUnit.value;
+  const type = filterType.value;
+
+  const filtered = managedQuestions.filter(q => {
+    const searchTarget = [
+      q.question,
+      typeof q.answer === "string" ? q.answer : "",
+      q.explanation
+    ].join(" ").toLowerCase();
+
+    return (
+      (!keyword || searchTarget.includes(keyword)) &&
+      (!subjectId || q.subjectId === subjectId) &&
+      (!unitId || q.unitId === unitId) &&
+      (!type || q.type === type)
+    );
+  });
+
+  document.getElementById("questionCount").textContent =
+    `${filtered.length}問 / ${managedQuestions.length}問`;
+
+  if (filtered.length === 0) {
+    questionList.innerHTML =
+      '<p class="empty-message">該当する問題がありません。</p>';
+    return;
+  }
+
+  questionList.innerHTML = filtered.map(q => {
+    const answer = q.type === "choice"
+      ? (q.options?.[q.answer] || "未設定")
+      : (q.answer || "未設定");
+
+    return `
+      <div class="question-card">
+
+        <div class="question-card-header">
+          <div class="question-meta">
+            <span class="question-tag">
+              ${escapeHTML(q.subjectName || "科目なし")}
+            </span>
+
+            <span class="question-tag">
+              ${escapeHTML(q.unitName || "単元なし")}
+            </span>
+
+            <span class="question-tag type">
+              ${q.type === "choice" ? "4択" : "一問一答"}
+            </span>
+          </div>
+        </div>
+
+        <div class="question-card-text">
+          ${escapeHTML(q.question || "")}
+        </div>
+
+        <div class="question-card-answer">
+          正解：${escapeHTML(String(answer))}
+        </div>
+
+        <div class="question-card-actions">
+          <button data-action="edit"
+            data-id="${escapeHTML(q.id)}">
+            編集
+          </button>
+
+          <button class="delete-question-button"
+            data-action="delete"
+            data-id="${escapeHTML(q.id)}">
+            削除
+          </button>
+        </div>
+
+      </div>
+    `;
+  }).join("");
+}
+
+// 問題の削除
+questionList.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+
+  const question = managedQuestions.find(q => q.id === id);
+  if (!question) return;
+
+  if (action === "delete") {
+    if (!confirm("この問題を削除しますか？")) return;
+
+    try {
+      await db.collection("users")
+        .doc(currentUser.uid)
+        .collection("questions")
+        .doc(id)
+        .delete();
+
+      managedQuestions = managedQuestions.filter(q => q.id !== id);
+      renderManagedQuestions();
+
+    } catch (error) {
+      console.error(error);
+      alert("問題を削除できませんでした。");
+    }
+  }
+
+  if (action === "edit") {
+    alert("編集機能は次の工程で実装します。");
+  }
+});
+
 
 // 問題管理の画面切り替え
 const managePages = [
@@ -1870,7 +2250,9 @@ document.querySelectorAll("[data-manage]").forEach(button => {
       await loadSubjects();
 
     } else if (page === "questions") {
-      document.getElementById("questionsPage").style.display = "block";
+  document.getElementById("questionsPage").style.display = "block";
+  await loadQuestionFilters();
+  await loadManagedQuestions();
 
     } else if (page === "add") {
       document.getElementById("addQuestionPage").style.display = "block";

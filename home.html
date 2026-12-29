@@ -2575,6 +2575,10 @@ function showToast(message) {
     toast.classList.remove("show");
   }, 2500);
 }
+  document.querySelector('[data-page="problems"]')
+  .addEventListener("click", () => {
+    location.href = "test.html";
+  });
 </script>
 
 <div id="toastNotification" class="toast-notification">

@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>問題演習 | Arandunlimited</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --blue: #2459A6;
+  --navy: #001D6E;
+  --bg: #F6F8FB;
+  --text: #172033;
+  --muted: #788398;
+  --line: #E4E9F1;
+  --green: #20A36B;
+  --red: #E05252;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Maven Pro", sans-serif;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 共通レイアウト */
+
+.container {
+  width: min(780px, calc(100% - 36px));
+  margin: 45px auto;
+}
+
+.header {
+  margin-bottom: 28px;
+}
+
+.logo {
+  width: 175px;
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 25px;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 15px rgba(20,40,80,.035);
+}
+
+.field {
+  margin-bottom: 24px;
+}
+
+.field:last-child {
+  margin-bottom: 0;
+}
+
+.field label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+select, input[type="text"] {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  color: var(--text);
+  outline: none;
+}
+
+select:focus, input:focus {
+  border-color: var(--blue);
+}
+
+/* ボタン */
+
+.primary-button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--blue);
+  color: white;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.primary-button:hover {
+  background: var(--navy);
+}
+
+.primary-button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.danger-button {
+  padding: 11px 17px;
+  border: 1px solid #F1D5D5;
+  border-radius: 9px;
+  background: #FFF7F7;
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* 演習設定 */
+
+.mode-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mode-option {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 17px;
+  text-align: center;
+  cursor: pointer;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.mode-option input {
+  display: none;
+}
+
+.mode-option.selected {
+  border: 2px solid var(--blue);
+  padding: 16px;
+  background: #F1F6FF;
+  color: var(--blue);
+}
+
+.mode-option.disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  background: #F4F5F7;
+}
+
+.count-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.count-option {
+  min-width: 75px;
+  padding: 11px 17px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  text-align: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.count-option.selected {
+  border: 2px solid var(--blue);
+  padding: 10px 16px;
+  background: #F1F6FF;
+  color: var(--blue);
+}
+
+/* 演習画面 */
+
+.practice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.progress-area {
+  margin-bottom: 25px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 9px;
+}
+
+.progress-track {
+  height: 7px;
+  border-radius: 20px;
+  background: #E9EDF3;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: var(--blue);
+  border-radius: 20px;
+  transition: width .3s;
+}
+
+.question-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 30px;
+  min-height: 250px;
+}
+
+.question-meta {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.question-tag {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #F0F4FA;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.question-text {
+  font-size: 20px;
+  line-height: 1.8;
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 25px;
+}
+
+.answer-input {
+  margin-bottom: 15px;
+}
+
+.answer-input input {
+  font-size: 16px;
+}
+
+.choice-list {
+  display: grid;
+  gap: 11px;
+}
+
+.choice-button {
+  width: 100%;
+  text-align: left;
+  padding: 15px 17px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  transition: .2s;
+  line-height: 1.5;
+}
+
+.choice-button:hover:not(:disabled) {
+  border-color: var(--blue);
+  background: #F6F9FF;
+}
+
+.choice-button:disabled {
+  cursor: default;
+}
+
+.choice-button.correct {
+  border-color: var(--green);
+  background: #F0FAF5;
+}
+
+.choice-button.wrong {
+  border-color: var(--red);
+  background: #FFF3F3;
+}
+
+.feedback {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 10px;
+  background: #F8FAFC;
+  opacity: 0;
+  transition: opacity .25s;
+}
+
+.feedback.show {
+  opacity: 1;
+}
+
+.feedback-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.feedback.correct .feedback-icon {
+  color: var(--green);
+  background: #E4F6EC;
+}
+
+.feedback.wrong .feedback-icon {
+  color: var(--red);
+  background: #FCE7E7;
+}
+
+.feedback-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+
+.explanation {
+  margin-top: 15px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #F5F7FA;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.practice-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.practice-actions button {
+  flex: 1;
+}
+
+/* 結果画面 */
+
+.result-card {
+  text-align: center;
+  padding: 35px 25px;
+}
+
+.result-title {
+  font-size: 23px;
+  font-weight: 800;
+  margin-bottom: 25px;
+}
+
+.result-rate {
+  font-size: 58px;
+  font-weight: 800;
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+
+.result-count {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.result-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 30px;
+}
+
+.result-detail {
+  background: #F6F8FB;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.result-detail strong {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+
+.result-detail span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.result-buttons {
+  display: grid;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.status-message {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media(max-width:600px) {
+  .container {
+    margin: 25px auto;
+  }
+
+  .panel {
+    padding: 21px;
+  }
+
+  .question-card {
+    padding: 22px;
+  }
+
+  .question-text {
+    font-size: 18px;
+  }
+
+  .practice-header {
+    align-items: flex-start;
+  }
+
+  .practice-actions {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 演習設定画面 -->
+<div class="container" id="setupScreen">
+
+  <div class="header">
+    <img src="logo1.png" class="logo" alt="Arandunlimited">
+    <h1>問題演習</h1>
+    <div class="subtitle">今日の学習を始めましょう。</div>
+  </div>
+
+  <div class="panel">
+
+    <div class="field">
+      <label for="subjectSelect">科目</label>
+      <select id="subjectSelect">
+        <option value="">科目を選択してください</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="unitSelect">単元</label>
+      <select id="unitSelect" disabled>
+        <option value="">先に科目を選択してください</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>出題形式</label>
+      <div class="mode-options">
+
+        <label class="mode-option selected" id="shortModeLabel">
+          <input type="radio" name="mode" value="short" checked>
+          一問一答
+        </label>
+
+        <label class="mode-option" id="choiceModeLabel">
+          <input type="radio" name="mode" value="choice">
+          4択問題
+        </label>
+
+      </div>
+    </div>
+
+    <div class="field">
+      <label>出題数</label>
+      <div class="count-options">
+        <div class="count-option selected" data-count="10">10問</div>
+        <div class="count-option" data-count="20">20問</div>
+        <div class="count-option" data-count="30">30問</div>
+        <div class="count-option" data-count="50">50問</div>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="primary-button" id="startButton" disabled>
+    演習開始
+  </button>
+
+  <div class="status-message" id="setupStatus">
+    問題データを読み込んでいます...
+  </div>
+
+  <a href="home.html" style="display:block;text-align:center;margin-top:20px;color:#788398;text-decoration:none;font-size:13px;">
+    ホームに戻る
+  </a>
+
+</div>
+
+
+<!-- 演習画面 -->
+<div class="container hidden" id="practiceScreen">
+
+  <div class="practice-header">
+    <div>
+      <h1 style="font-size:23px;">問題演習</h1>
+      <div class="subtitle" id="practiceSubject"></div>
+    </div>
+
+    <button class="danger-button" id="quitButton">
+      演習終了
+    </button>
+  </div>
+
+  <div class="progress-area">
+    <div class="progress-info">
+      <span id="questionNumber">1 / 10</span>
+      <span id="correctCount">正解 0問</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <div class="question-card">
+
+    <div class="question-meta">
+      <span class="question-tag" id="questionSubjectTag"></span>
+      <span class="question-tag" id="questionUnitTag"></span>
+      <span class="question-tag" id="questionTypeTag"></span>
+    </div>
+
+    <div class="question-text" id="questionText"></div>
+
+    <!-- 一問一答 -->
+    <div id="shortAnswerArea" class="hidden">
+      <div class="answer-input">
+        <input type="text" id="userAnswer" placeholder="回答を入力してください">
+      </div>
+
+      <button class="primary-button" id="submitAnswerButton">
+        回答する
+      </button>
+    </div>
+
+    <!-- 4択 -->
+    <div id="choiceAnswerArea" class="hidden">
+      <div class="choice-list" id="choiceList"></div>
+    </div>
+
+    <!-- 判定 -->
+    <div class="feedback" id="feedback">
+      <div class="feedback-icon" id="feedbackIcon"></div>
+      <div class="feedback-text" id="feedbackText"></div>
+    </div>
+
+    <div class="explanation hidden" id="explanationArea"></div>
+
+    <div class="practice-actions hidden" id="nextActions">
+      <button class="primary-button" id="nextButton">
+        次の問題へ
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- 結果画面 -->
+<div class="container hidden" id="resultScreen">
+
+  <div class="header">
+    <img src="logo1.png" class="logo" alt="Arandunlimited">
+  </div>
+
+  <div class="panel result-card">
+
+    <div class="result-title">演習結果</div>
+
+    <div class="result-rate" id="resultRate">0%</div>
+    <div class="result-count" id="resultCount">0問中0問正解</div>
+
+    <div class="result-details">
+      <div class="result-detail">
+        <strong id="resultCorrect">0</strong>
+        <span>正解</span>
+      </div>
+
+      <div class="result-detail">
+        <strong id="resultWrong">0</strong>
+        <span>不正解</span>
+      </div>
+    </div>
+
+    <div class="result-buttons">
+      <button class="primary-button" id="retryButton">
+        もう一度演習する
+      </button>
+
+      <button class="secondary-button" id="homeButton">
+        ホームに戻る
+      </button>
+    </div>
+
+    <div class="status-message" id="saveStatus"></div>
+
+  </div>
+
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* Firebase設定 */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDN6P68kNijJzyAtVagOiNIzbPSG0HnnEo",
+  authDomain: "arandunlimited.firebaseapp.com",
+  projectId: "arandunlimited",
+  storageBucket: "arandunlimited.firebasestorage.app",
+  messagingSenderId: "707871719233",
+  appId: "1:707871719233:web:b6df59618db976be346bc0",
+  measurementId: "G-XNDDM5EM11"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let currentUser = null;
+let subjects = [];
+let availableQuestions = [];
+let practiceQuestions = [];
+
+let currentIndex = 0;
+let correctAnswers = 0;
+let answered = false;
+let selectedCount = 10;
+let practiceMode = "short";
+let practiceStartedAt = null;
+
+
+/* DOM */
+
+const setupScreen = document.getElementById("setupScreen");
+const practiceScreen = document.getElementById("practiceScreen");
+const resultScreen = document.getElementById("resultScreen");
+
+const subjectSelect = document.getElementById("subjectSelect");
+const unitSelect = document.getElementById("unitSelect");
+const startButton = document.getElementById("startButton");
+const setupStatus = document.getElementById("setupStatus");
+
+const questionText = document.getElementById("questionText");
+const shortAnswerArea = document.getElementById("shortAnswerArea");
+const choiceAnswerArea = document.getElementById("choiceAnswerArea");
+const userAnswer = document.getElementById("userAnswer");
+
+const feedback = document.getElementById("feedback");
+const feedbackIcon = document.getElementById("feedbackIcon");
+const feedbackText = document.getElementById("feedbackText");
+const explanationArea = document.getElementById("explanationArea");
+const nextActions = document.getElementById("nextActions");
+
+
+/* 認証 */
+
+auth.onAuthStateChanged(async user => {
+  if (!user) {
+    location.replace("index.html");
+    return;
+  }
+
+  currentUser = user;
+
+  await loadSubjects();
+});
+
+
+/* 科目読み込み */
+
+async function loadSubjects() {
+  try {
+    const snapshot = await db
+      .collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .get();
+
+    subjects = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    subjectSelect.innerHTML =
+      '<option value="">科目を選択してください</option>';
+
+    subjects.forEach(subject => {
+      const option = document.createElement("option");
+      option.value = subject.id;
+      option.textContent = subject.name;
+      subjectSelect.appendChild(option);
+    });
+
+    setupStatus.textContent = "演習内容を設定してください。";
+
+  } catch (error) {
+    console.error(error);
+    setupStatus.textContent = "科目の読み込みに失敗しました。";
+  }
+}
+
+
+/* 単元読み込み */
+
+subjectSelect.addEventListener("change", async () => {
+  const subjectId = subjectSelect.value;
+
+  unitSelect.innerHTML = "";
+  unitSelect.disabled = true;
+
+  startButton.disabled = true;
+
+  if (!subjectId) {
+    unitSelect.innerHTML =
+      '<option value="">先に科目を選択してください</option>';
+    return;
+  }
+
+  unitSelect.innerHTML =
+    '<option value="">単元を選択してください</option>';
+
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "すべての単元";
+  unitSelect.appendChild(allOption);
+
+  try {
+    const snapshot = await db
+      .collection("users")
+      .doc(currentUser.uid)
+      .collection("subjects")
+      .doc(subjectId)
+      .collection("units")
+      .get();
+
+    snapshot.forEach(doc => {
+      const option = document.createElement("option");
+      option.value = doc.id;
+      option.textContent = doc.data().name;
+      unitSelect.appendChild(option);
+    });
+
+    unitSelect.disabled = false;
+
+  } catch (error) {
+    console.error(error);
+    setupStatus.textContent = "単元の読み込みに失敗しました。";
+    return;
+  }
+
+  await updateAvailableQuestions();
+});
+
+
+unitSelect.addEventListener("change", updateAvailableQuestions);
+
+
+/* 出題数 */
+
+document.querySelectorAll(".count-option").forEach(option => {
+  option.addEventListener("click", () => {
+    document.querySelectorAll(".count-option").forEach(item => {
+      item.classList.remove("selected");
+    });
+
+    option.classList.add("selected");
+    selectedCount = Number(option.dataset.count);
+
+    updateStartButton();
+  });
+});
+
+
+/* 出題形式 */
+
+document.querySelectorAll('input[name="mode"]').forEach(radio => {
+  radio.addEventListener("change", () => {
+    updateModeStyle();
+    updateStartButton();
+  });
+});
+
+
+function updateModeStyle() {
+  document.querySelectorAll(".mode-option").forEach(label => {
+    const radio = label.querySelector("input");
+    label.classList.toggle("selected", radio.checked);
+  });
+}
+
+
+function setModeAvailability(mode, available) {
+  const radio = document.querySelector(`input[value="${mode}"]`);
+  const label = radio.closest(".mode-option");
+
+  radio.disabled = !available;
+  label.classList.toggle("disabled", !available);
+}
+
+
+/* 問題データ読み込み */
+
+async function updateAvailableQuestions() {
+  startButton.disabled = true;
+
+  if (!subjectSelect.value || !unitSelect.value) {
+    return;
+  }
+
+  setupStatus.textContent = "問題を確認しています...";
+
+  try {
+    const snapshot = await db
+      .collection("users")
+      .doc(currentUser.uid)
+      .collection("questions")
+      .where("subjectId", "==", subjectSelect.value)
+      .get();
+
+    const unitId = unitSelect.value;
+
+    availableQuestions = snapshot.docs
+      .map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      }))
+      .filter(question =>
+        unitId === "all" || question.unitId === unitId
+      );
+
+    const shortExists = availableQuestions.some(q => q.type === "short");
+    const choiceExists = availableQuestions.some(q => q.type === "choice");
+
+    setModeAvailability("short", shortExists);
+    setModeAvailability("choice", choiceExists);
+
+    const selectedRadio = document.querySelector('input[name="mode"]:checked');
+
+    if (selectedRadio && !isModeAvailable(selectedRadio.value)) {
+      if (shortExists) {
+        document.querySelector('input[value="short"]').checked = true;
+      } else if (choiceExists) {
+        document.querySelector('input[value="choice"]').checked = true;
+      }
+    }
+
+    updateModeStyle();
+    updateStartButton();
+
+  } catch (error) {
+    console.error(error);
+    setupStatus.textContent = "問題の読み込みに失敗しました。";
+  }
+}
+
+
+function isModeAvailable(mode) {
+  return !document.querySelector(`input[value="${mode}"]`).disabled;
+}
+
+
+function updateStartButton() {
+  const mode = document.querySelector('input[name="mode"]:checked')?.value;
+
+  if (!mode || !isModeAvailable(mode)) {
+    startButton.disabled = true;
+    return;
+  }
+
+  const count = availableQuestions.filter(q => q.type === mode).length;
+
+  startButton.disabled = count === 0;
+
+  setupStatus.textContent = count === 0
+    ? "この条件に合う問題はありません。"
+    : `${count}問の問題が利用できます。`;
+}
+
+
+/* 演習開始 */
+
+startButton.addEventListener("click", () => {
+  const mode = document.querySelector('input[name="mode"]:checked').value;
+
+  const questions = availableQuestions.filter(q => q.type === mode);
+
+  if (questions.length === 0) return;
+
+  practiceQuestions = [...questions]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, selectedCount);
+
+  practiceMode = mode;
+  currentIndex = 0;
+  correctAnswers = 0;
+  answered = false;
+  practiceStartedAt = Date.now();
+
+  document.getElementById("practiceSubject").textContent =
+    subjectSelect.options[subjectSelect.selectedIndex].textContent;
+
+  setupScreen.classList.add("hidden");
+  resultScreen.classList.add("hidden");
+  practiceScreen.classList.remove("hidden");
+
+  showQuestion();
+});
+
+
+/* 問題表示 */
+
+function showQuestion() {
+  answered = false;
+
+  const question = practiceQuestions[currentIndex];
+
+  document.getElementById("questionNumber").textContent =
+    `${currentIndex + 1} / ${practiceQuestions.length}`;
+
+  document.getElementById("correctCount").textContent =
+    `正解 ${correctAnswers}問`;
+
+  document.getElementById("progressBar").style.width =
+    `${(currentIndex / practiceQuestions.length) * 100}%`;
+
+  document.getElementById("questionSubjectTag").textContent =
+    question.subjectName || "科目";
+
+  document.getElementById("questionUnitTag").textContent =
+    question.unitName || "単元";
+
+  document.getElementById("questionTypeTag").textContent =
+    practiceMode === "short" ? "一問一答" : "4択問題";
+
+  questionText.textContent = question.question || "";
+
+  feedback.className = "feedback";
+  feedbackIcon.textContent = "";
+  feedbackText.textContent = "";
+
+  explanationArea.cl

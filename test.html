@@ -1002,4 +1002,267 @@ function showQuestion() {
   feedbackIcon.textContent = "";
   feedbackText.textContent = "";
 
-  explanationArea.cl
+  explanationArea.classList.add("hidden");
+  explanationArea.textContent = "";
+
+  nextActions.classList.add("hidden");
+
+  shortAnswerArea.classList.toggle("hidden", practiceMode !== "short");
+  choiceAnswerArea.classList.toggle("hidden", practiceMode !== "choice");
+
+  userAnswer.value = "";
+  userAnswer.disabled = false;
+
+  if (practiceMode === "choice") {
+    renderChoices(question);
+  }
+
+  if (practiceMode === "short") {
+    setTimeout(() => userAnswer.focus(), 100);
+  }
+}
+
+
+/* 4択表示 */
+
+function renderChoices(question) {
+  const choiceList = document.getElementById("choiceList");
+  choiceList.innerHTML = "";
+
+  const options = Array.isArray(question.options)
+    ? question.options
+    : [];
+
+  options.forEach((option, index) => {
+    const button = document.createElement("button");
+
+    button.className = "choice-button";
+    button.textContent =
+      `${["A", "B", "C", "D"][index]}. ${option}`;
+
+    button.addEventListener("click", () => {
+      checkChoiceAnswer(index);
+    });
+
+    choiceList.appendChild(button);
+  });
+}
+
+
+/* 一問一答の回答 */
+
+document.getElementById("submitAnswerButton").addEventListener("click", () => {
+  if (answered) return;
+
+  const answer = userAnswer.value.trim();
+
+  if (!answer) {
+    userAnswer.focus();
+    return;
+  }
+
+  const question = practiceQuestions[currentIndex];
+
+  const correct = normalizeAnswer(answer) ===
+    normalizeAnswer(String(question.answer));
+
+  showFeedback(correct, question.answer, question.explanation);
+});
+
+
+userAnswer.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    document.getElementById("submitAnswerButton").click();
+  }
+});
+
+
+/* 回答比較 */
+
+function normalizeAnswer(value) {
+  return String(value)
+    .trim()
+    .replace(/\s+/g, "")
+    .toLowerCase();
+}
+
+
+/* 4択判定 */
+
+function checkChoiceAnswer(index) {
+  if (answered) return;
+
+  const question = practiceQuestions[currentIndex];
+  const correct = Number(question.answer) === index;
+
+  const buttons = document.querySelectorAll(".choice-button");
+
+  buttons.forEach((button, buttonIndex) => {
+    button.disabled = true;
+
+    if (buttonIndex === Number(question.answer)) {
+      button.classList.add("correct");
+    }
+
+    if (buttonIndex === index && !correct) {
+      button.classList.add("wrong");
+    }
+  });
+
+  showFeedback(correct, question.options[question.answer], question.explanation);
+}
+
+
+/* 正誤表示 */
+
+function showFeedback(correct, answer, explanation) {
+  if (answered) return;
+
+  answered = true;
+
+  if (correct) {
+    correctAnswers++;
+  }
+
+  feedback.className = "feedback show " +
+    (correct ? "correct" : "wrong");
+
+  feedbackIcon.textContent = correct ? "○" : "×";
+
+  feedbackText.textContent = correct
+    ? "正解"
+    : `正解：${answer}`;
+
+  if (explanation && explanation.trim()) {
+    explanationArea.textContent = "解説\n" + explanation;
+    explanationArea.classList.remove("hidden");
+  }
+
+  userAnswer.disabled = true;
+
+  document.getElementById("correctCount").textContent =
+    `正解 ${correctAnswers}問`;
+
+  nextActions.classList.remove("hidden");
+
+  document.getElementById("nextButton").textContent =
+    currentIndex === practiceQuestions.length - 1
+      ? "結果を見る"
+      : "次の問題へ";
+}
+
+
+/* 次の問題 */
+
+document.getElementById("nextButton").addEventListener("click", () => {
+  if (!answered) return;
+
+  if (currentIndex < practiceQuestions.length - 1) {
+    currentIndex++;
+    showQuestion();
+  } else {
+    finishPractice();
+  }
+});
+
+
+/* 演習終了 */
+
+document.getElementById("quitButton").addEventListener("click", () => {
+  if (!confirm("演習を終了しますか？\n現在の結果は保存されます。")) {
+    return;
+  }
+
+  finishPractice();
+});
+
+
+/* 結果表示 */
+
+async function finishPractice() {
+  const total = practiceQuestions.length;
+  const wrong = total - correctAnswers;
+  const rate = total === 0
+    ? 0
+    : Math.round(correctAnswers / total * 100);
+
+  practiceScreen.classList.add("hidden");
+  setupScreen.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+
+  document.getElementById("resultRate").textContent = `${rate}%`;
+
+  document.getElementById("resultCount").textContent =
+    `${total}問中${correctAnswers}問正解`;
+
+  document.getElementById("resultCorrect").textContent =
+    correctAnswers;
+
+  document.getElementById("resultWrong").textContent =
+    wrong;
+
+  document.getElementById("saveStatus").textContent =
+    "学習結果を保存しています...";
+
+  await savePracticeResult(total, correctAnswers, wrong, rate);
+}
+
+
+/* 学習結果保存 */
+
+async function savePracticeResult(total, correct, wrong, rate) {
+  try {
+    await db
+      .collection("users")
+      .doc(currentUser.uid)
+      .collection("history")
+      .add({
+        subjectId: subjectSelect.value,
+        subjectName:
+          subjectSelect.options[subjectSelect.selectedIndex]?.textContent || "",
+        unitId: unitSelect.value,
+        unitName:
+          unitSelect.options[unitSelect.selectedIndex]?.textContent || "",
+        type: practiceMode,
+        total: total,
+        correct: correct,
+        wrong: wrong,
+        rate: rate,
+        duration: practiceStartedAt
+          ? Math.floor((Date.now() - practiceStartedAt) / 1000)
+          : 0,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    document.getElementById("saveStatus").textContent =
+      "学習結果を保存しました。";
+
+  } catch (error) {
+    console.error(error);
+
+    document.getElementById("saveStatus").textContent =
+      "学習結果を保存できませんでした。";
+  }
+}
+
+
+/* 再演習 */
+
+document.getElementById("retryButton").addEventListener("click", () => {
+  resultScreen.classList.add("hidden");
+  setupScreen.classList.remove("hidden");
+
+  updateAvailableQuestions();
+});
+
+
+/* ホーム */
+
+document.getElementById("homeButton").addEventListener("click", () => {
+  location.href = "home.html";
+});
+
+</script>
+
+</body>
+</html>

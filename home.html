@@ -861,6 +861,30 @@ button {
     grid-template-columns: 1fr;
   }
 }
+  /* 通知トースト */
+
+.toast-notification {
+  position: fixed;
+  right: 25px;
+  bottom: 25px;
+  background: #1F2937;
+  color: #fff;
+  padding: 14px 22px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transform: translateY(15px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 9999;
+}
+
+.toast-notification.show {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 </style>
 </head>
@@ -1028,6 +1052,64 @@ button {
       <p class="empty-message">問題を読み込んでいます...</p>
     </div>
   </div>
+  
+<div id="editQuestionArea" class="panel" style="display:none; margin-top:20px;">
+
+  <h2>問題の編集</h2>
+
+  <form id="editQuestionForm">
+
+    <label>科目</label>
+    <select id="editQuestionSubject" required>
+      <option value="">科目を選択</option>
+    </select>
+
+    <label>単元</label>
+    <select id="editQuestionUnit" required disabled>
+      <option value="">先に科目を選択してください</option>
+    </select>
+
+    <label>問題形式</label>
+    <select id="editQuestionType" required>
+      <option value="short">一問一答</option>
+      <option value="choice">4択</option>
+    </select>
+
+    <label>問題文</label>
+    <textarea id="editQuestionText" required></textarea>
+
+    <div id="editShortAnswerArea">
+      <label>正解</label>
+      <input type="text" id="editQuestionAnswer">
+    </div>
+
+    <div id="editChoiceAnswerArea" style="display:none;">
+      <label>選択肢</label>
+      <input class="edit-choice-text" type="text" placeholder="選択肢1">
+      <input class="edit-choice-text" type="text" placeholder="選択肢2">
+      <input class="edit-choice-text" type="text" placeholder="選択肢3">
+      <input class="edit-choice-text" type="text" placeholder="選択肢4">
+
+      <label>正解の選択肢</label>
+      <select id="editCorrectChoice">
+        <option value="0">選択肢1</option>
+        <option value="1">選択肢2</option>
+        <option value="2">選択肢3</option>
+        <option value="3">選択肢4</option>
+      </select>
+    </div>
+
+    <label>解説</label>
+    <textarea id="editQuestionExplanation"></textarea>
+
+    <div class="question-card-actions">
+      <button type="button" id="cancelEditQuestion">キャンセル</button>
+      <button type="submit">変更を保存</button>
+    </div>
+
+  </form>
+</div>
+
 
 </section>
 
@@ -1712,9 +1794,227 @@ questionList.addEventListener("click", async event => {
   }
 
   if (action === "edit") {
-    alert("編集機能は次の工程で実装します。");
+  openQuestionEditor(id);
   }
 });
+  
+// 問題編集機能
+
+let editingQuestionId = null;
+
+const editQuestionArea = document.getElementById("editQuestionArea");
+const editQuestionForm = document.getElementById("editQuestionForm");
+
+const editSubject = document.getElementById("editQuestionSubject");
+const editUnit = document.getElementById("editQuestionUnit");
+const editType = document.getElementById("editQuestionType");
+
+const editShortArea = document.getElementById("editShortAnswerArea");
+const editChoiceArea = document.getElementById("editChoiceAnswerArea");
+
+// 編集用の科目一覧
+async function loadEditSubjects() {
+  editSubject.innerHTML = '<option value="">科目を選択</option>';
+
+  const snapshot = await db.collection("users")
+    .doc(currentUser.uid)
+    .collection("subjects")
+    .get();
+
+  snapshot.docs.forEach(doc => {
+    const option = document.createElement("option");
+    option.value = doc.id;
+    option.textContent = doc.data().name;
+    editSubject.appendChild(option);
+  });
+}
+
+// 編集用の単元一覧
+async function loadEditUnits(subjectId, selectedUnitId = "") {
+  editUnit.innerHTML = '<option value="">単元を選択</option>';
+  editUnit.disabled = true;
+
+  if (!subjectId) return;
+
+  const snapshot = await db.collection("users")
+    .doc(currentUser.uid)
+    .collection("subjects")
+    .doc(subjectId)
+    .collection("units")
+    .get();
+
+  snapshot.docs.forEach(doc => {
+    const option = document.createElement("option");
+    option.value = doc.id;
+    option.textContent = doc.data().name;
+    editUnit.appendChild(option);
+  });
+
+  editUnit.disabled = snapshot.empty;
+  editUnit.value = selectedUnitId;
+}
+
+// 編集フォームを開く
+async function openQuestionEditor(id) {
+  const question = managedQuestions.find(q => q.id === id);
+  if (!question) return;
+
+  editingQuestionId = id;
+
+  try {
+    await loadEditSubjects();
+
+    editSubject.value = question.subjectId || "";
+
+    await loadEditUnits(
+      question.subjectId,
+      question.unitId || ""
+    );
+
+    document.getElementById("editQuestionText").value =
+      question.question || "";
+
+    document.getElementById("editQuestionExplanation").value =
+      question.explanation || "";
+
+    editType.value = question.type || "short";
+
+    document.getElementById("editQuestionAnswer").value =
+      question.type === "short" ? question.answer || "" : "";
+
+    const choices = document.querySelectorAll(".edit-choice-text");
+
+    choices.forEach((input, index) => {
+      input.value = question.options?.[index] || "";
+    });
+
+    document.getElementById("editCorrectChoice").value =
+      question.type === "choice" ? question.answer : "0";
+
+    updateEditQuestionType();
+
+    editQuestionArea.style.display = "block";
+    editQuestionArea.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+  } catch (error) {
+    console.error(error);
+    alert("編集フォームを開けませんでした。");
+  }
+}
+
+// 形式切り替え
+function updateEditQuestionType() {
+  const isChoice = editType.value === "choice";
+
+  editShortArea.style.display = isChoice ? "none" : "block";
+  editChoiceArea.style.display = isChoice ? "block" : "none";
+
+  document.getElementById("editQuestionAnswer").required = !isChoice;
+
+  document.querySelectorAll(".edit-choice-text").forEach(input => {
+    input.required = isChoice;
+  });
+}
+
+editType.addEventListener("change", updateEditQuestionType);
+
+// 科目変更
+editSubject.addEventListener("change", async () => {
+  await loadEditUnits(editSubject.value);
+});
+
+// キャンセル
+document.getElementById("cancelEditQuestion").addEventListener("click", () => {
+  editingQuestionId = null;
+  editQuestionForm.reset();
+  editQuestionArea.style.display = "none";
+});
+
+// 保存
+editQuestionForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!editingQuestionId) return;
+
+  const subjectId = editSubject.value;
+  const unitId = editUnit.value;
+
+  if (!subjectId || !unitId) {
+    alert("科目と単元を選択してください。");
+    return;
+  }
+
+  const subjectOption = editSubject.selectedOptions[0];
+  const unitOption = editUnit.selectedOptions[0];
+
+  const type = editType.value;
+
+  let answer;
+  let options = [];
+
+  if (type === "short") {
+    answer = document.getElementById("editQuestionAnswer").value.trim();
+
+    if (!answer) {
+      alert("正解を入力してください。");
+      return;
+    }
+  } else {
+    options = Array.from(
+      document.querySelectorAll(".edit-choice-text")
+    ).map(input => input.value.trim());
+
+    if (options.some(option => !option)) {
+      alert("4つすべての選択肢を入力してください。");
+      return;
+    }
+
+    answer = Number(
+      document.getElementById("editCorrectChoice").value
+    );
+  }
+
+  const updatedData = {
+    subjectId,
+    subjectName: subjectOption.textContent,
+    unitId,
+    unitName: unitOption.textContent,
+    type,
+    question: document.getElementById("editQuestionText").value.trim(),
+    answer,
+    options,
+    explanation: document.getElementById("editQuestionExplanation").value.trim()
+  };
+
+  if (!updatedData.question) {
+    alert("問題文を入力してください。");
+    return;
+  }
+
+  try {
+    await db.collection("users")
+      .doc(currentUser.uid)
+      .collection("questions")
+      .doc(editingQuestionId)
+      .update(updatedData);
+
+    alert("問題を更新しました！");
+
+    editingQuestionId = null;
+    editQuestionForm.reset();
+    editQuestionArea.style.display = "none";
+
+    await loadManagedQuestions();
+
+  } catch (error) {
+    console.error(error);
+    alert("問題を更新できませんでした。");
+  }
+});
+
 
 
 // 問題管理の画面切り替え
@@ -2217,7 +2517,7 @@ addQuestionForm.addEventListener("submit", async (event) => {
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
 
-    alert("問題を保存しました。");
+    showToast("問題を追加しました！");
 
     addQuestionForm.reset();
 
@@ -2260,8 +2560,25 @@ document.querySelectorAll("[data-manage]").forEach(button => {
     }
   });
 });
+  // トースト通知
+let toastTimer;
+
+function showToast(message) {
+  const toast = document.getElementById("toastNotification");
+
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2500);
+}
 </script>
 
-
+<div id="toastNotification" class="toast-notification">
+  問題を追加しました！
+</div>
 </body>
 </html>
